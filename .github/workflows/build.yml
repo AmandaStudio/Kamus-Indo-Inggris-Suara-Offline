@@ -30,9 +30,6 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Pastikan Folder www/index.html Tersedia
         run: |
           mkdir -p www
@@ -57,9 +54,7 @@ jobs:
       - name: Konfigurasi AndroidManifest (Izin Internet, TTS & AdMob App ID)
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
-          # Tambahkan izin jaringan dan query mesin Text-to-Speech Android 11+
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n    <queries>\n        <intent>\n            <action android:name="android.intent.action.TTS_SERVICE" />\n        </intent>\n    </queries>\n    <application|' "$MANIFEST"
-          # Tambahkan meta-data AdMob App ID
           sed -i "s|</application>|    <meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"$ADMOB_APP_ID\"/>\n    </application>|" "$MANIFEST"
 
       - name: Sinkronisasi Proyek Capacitor
@@ -78,7 +73,6 @@ jobs:
           ALIGNED_APK="android/app/build/outputs/apk/release/app-release-aligned.apk"
           FINAL_APK="${APP_NAME}-signed.apk"
 
-          # Generate keystore rilis (berlaku 27 tahun / 10000 hari)
           keytool -genkey -v \
             -keystore release.keystore \
             -alias "$KEY_ALIAS" \
@@ -89,10 +83,8 @@ jobs:
             -keypass "$KEYSTORE_PASS" \
             -dname "CN=Amanda Studio Digital, OU=Mobile Dev, O=AmandaStudio, L=Bekasi, ST=Jawa Barat, C=ID"
 
-          # Zipalign APK
           "$BUILD_TOOLS/zipalign" -v -p 4 "$UNSIGNED_APK" "$ALIGNED_APK"
 
-          # Tanda tangani APK dengan skema v1, v2, dan v3 (wajib Amazon Appstore & Android modern)
           "$BUILD_TOOLS/apksigner" sign \
             --ks release.keystore \
             --ks-key-alias "$KEY_ALIAS" \
@@ -101,7 +93,6 @@ jobs:
             --out "$FINAL_APK" \
             "$ALIGNED_APK"
 
-          # Verifikasi tanda tangan digital
           "$BUILD_TOOLS/apksigner" verify --verbose "$FINAL_APK"
 
       - name: Upload Signed APK & Keystore sebagai Artifact
