@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kamus ID-EN & Pelafalan Suara</title>
+  <style>
+    :root {
+      --cyan: #00AEEF;
+      --cyan-dark: #0082B3;
+      --cyan-soft: #E0F7FF;
+      --magenta: #EC008C;
+      --magenta-soft: #FCE4F3;
+      --yellow: #FFF200;
+      --yellow-soft: #FFFDE0;
+      --key-black: #1A1A1A;
+      --key-gray: #4A4A4A;
+      --bg-surface: #F4F7F9;
+      --card-bg: #FFFFFF;
+      --border-line: #DCE3E8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-surface);
+      color: var(--key-black);
+      padding-bottom: 132px; /* Jarak aman untuk navigasi bawah + slot iklan banner */
+    }
+
+    /* Header Utama */
+    header {
+      background: linear-gradient(135deg, var(--key-black) 0%, #2B2B2B 60%, var(--cyan-dark) 100%);
+      color: #FFFFFF;
+      padding: 16px 16px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 4px solid var(--magenta);
+      box-shadow: 0 3px 12px rgba(26, 26, 26, 0.18);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .app-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: -0.01em;
+    }
+
+    .title-badge {
+      background: var(--yellow);
+      color: var(--key-black);
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .speed-toggle {
+      background: var(--cyan);
+      border: none;
+      color: var(--key-black);
+      padding: 6px 11px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Pencarian & Tombol Arah Bahasa */
+    .search-wrapper {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .dir-btn {
+      background: var(--yellow);
+      color: var(--key-black);
+      border: none;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 10px 36px 10px 14px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      font-size: 0.95rem;
+      outline: none;
+      color: var(--key-black);
+      background: #FFFFFF;
+    }
+
+    .search-box input:focus {
+      border-color: var(--cyan);
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--magenta);
+      border: none;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #FFFFFF;
+      cursor: pointer;
+      display: none;
+    }
+    /* Filter Kategori */
+    .cat-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 12px 16px 6px;
+      scrollbar-width: none;
+    }
+    .cat-scroll::-webkit-scrollbar { display: none; }
+
+    .cat-pill {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-line);
+      color: var(--key-gray);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .cat-pill.active {
+      background: var(--key-black);
+      color: var(--yellow);
+      border-color: var(--key-black);
+    }
+
+    /* Kontainer Utama */
+    .container {
+      padding: 12px 16px;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .stats-bar {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--key-gray);
+      margin-bottom: 10px;
+    }
+
+    /* Kartu Kosakata */
+    .word-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-line);
+      border-left: 4px solid var(--cyan);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 4px rgba(26, 26, 26, 0.04);
+    }
+
+    .word-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .word-type {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--key-black);
+      background: var(--cyan-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+
+    .word-main {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--key-black);
+      margin: 0 0 2px 0;
+    }
+
+    .word-trans {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--magenta);
+      margin: 4px 0;
+    }
+
+    .word-phonetic {
+      font-size: 0.82rem;
+      color: var(--key-gray);
+      font-style: italic;
+      margin-bottom: 8px;
+    }
+
+    .example-box {
+      background: #F8FAFC;
+      border-left: 3px solid var(--magenta);
+      padding: 8px 10px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.84rem;
+      margin-top: 8px;
+    }
+
+    .example-en {
+      font-weight: 700;
+      color: var(--key-black);
+      margin-bottom: 2px;
+    }
+
+    .example-id {
+      color: var(--key-gray);
+    }
+
+    /* Tombol Aksi TTS & Favorit */
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-tts {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--cyan-soft);
+      color: var(--key-black);
+      border: 1px solid var(--cyan);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-tts.uk {
+      background: var(--magenta-soft);
+      border-color: var(--magenta);
+    }
+
+    .btn-fav {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-line);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .btn-fav.saved {
+      background: var(--yellow-soft);
+      border-color: var(--key-black);
+    }
+
+    /* Slot Iklan Native/Inline Aman Kebijakan (Di dalam daftar & kuis) */
+    .inline-ad-slot {
+      background: #FFFFFF;
+      border: 1.5px dashed var(--cyan);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 14px 0;
+      text-align: center;
+    }
+
+    .ad-badge-label {
+      display: inline-block;
+      background: var(--key-black);
+      color: var(--yellow);
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    .ad-placeholder-box {
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      color: var(--key-gray);
+      background: #F4F7F9;
+      border-radius: 8px;
+      padding: 8px;
+    }
+
+    /* Mode Pilihan Kuis */
+    .quiz-mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .mode-card-btn {
+      background: var(--card-bg);
+      border: 2px solid var(--border-line);
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--key-black);
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .mode-card-btn.active {
+      border-color: var(--magenta);
+      background: var(--magenta-soft);
+    }
+
+    .quiz-card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-line);
+      border-top: 4px solid var(--magenta);
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .quiz-word {
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: var(--key-black);
+      margin: 12px 0;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .quiz-opt {
+      background: #F8FAFC;
+      border: 1.5px solid var(--border-line);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--key-black);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .quiz-opt.correct {
+      background: var(--cyan-soft);
+      border-color: var(--cyan-dark);
+      color: var(--key-black);
+    }
+
+    .quiz-opt.wrong {
+      background: var(--magenta-soft);
+      border-color: var(--magenta);
+      color: var(--key-black);
+    }
+
+    /* Info Pengembang & Kebijakan Wajib */
+    .info-section {
+      background: var(--card-bg);
+      border: 1px solid var(--border-line);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: var(--key-gray);
+    }
+
+    .info-section h3 {
+      margin-top: 0;
+      margin-bottom: 8px;
+      color: var(--key-black);
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dev-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    .dev-table td {
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border-line);
+    }
+
+    .dev-table td:first-child {
+      font-weight: 700;
+      color: var(--key-black);
+      width: 38%;
+    }
+
+    /* Navigasi Bawah & Banner Fixed */
+    .bottom-nav {
+      position: fixed;
+      bottom: 58px; /* Jarak aman di atas iklan banner agar tidak terjadi salah klik */
+      left: 0;
+      right: 0;
+      background: var(--key-black);
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 0;
+      z-index: 60;
+      border-top: 2px solid var(--cyan);
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      color: #B0B8C1;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 10px;
+    }
+
+    .nav-item.active {
+      color: var(--yellow);
+    }
+
+    .nav-icon {
+      font-size: 1.18rem;
+    }
+
+    .fixed-ad-banner {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 58px;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border-line);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 70;
+    }
+
+    .toast {
+      position: fixed;
+      top: 82px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--key-black);
+      color: var(--yellow);
+      border: 1px solid var(--cyan);
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      z-index: 100;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Header & Pencarian -->
+  <header>
+    <div class="header-top">
+      <h1 class="app-title">📘 Kamus ID ⇄ EN <span class="title-badge">OFFLINE</span></h1>
+      <button class="speed-toggle" id="speedBtn" onclick="toggleSpeed()">Suara: Normal</button>
+    </div>
+    <div class="search-wrapper">
+      <button class="dir-btn" id="dirBtn" onclick="toggleDirection()">ID → EN</button>
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Cari kata bahasa Indonesia..." oninput="handleSearch()" />
+        <button class="clear-btn" id="clearBtn" onclick="clearSearch()">✕</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notifikasi Suara & Favorit -->
+  <div class="toast" id="toast">Memutar pelafalan...</div>
+
+  <!-- ==========================================
+       TAB 1: KAMUS UTAMA
+       ========================================== -->
+  <div id="tab-kamus">
+    <div class="cat-scroll" id="categoryBar">
+      <button class="cat-pill active" onclick="selectCategory('Semua', this)">Semua</button>
+      <button class="cat-pill" onclick="selectCategory('Sehari-hari', this)">Sehari-hari</button>
+      <button class="cat-pill" onclick="selectCategory('Kata Kerja', this)">Kata Kerja</button>
+      <button class="cat-pill" onclick="selectCategory('Kata Sifat', this)">Kata Sifat</button>
+      <button class="cat-pill" onclick="selectCategory('Bisnis & Kerja', this)">Bisnis &amp; Kerja</button>
+      <button class="cat-pill" onclick="selectCategory('Perjalanan', this)">Perjalanan</button>
+      <button class="cat-pill" onclick="selectCategory('Pendidikan', this)">Pendidikan</button>
+      <button class="cat-pill" onclick="selectCategory('Teknologi', this)">Teknologi</button>
+      <button class="cat-pill" onclick="selectCategory('Kesehatan', this)">Kesehatan</button>
+    </div>
+
+    <div class="container">
+      <div class="stats-bar">
+        <span id="resultCount">Memuat kosakata...</span>
+        <span>Ketuk 🔊 untuk suara</span>
+      </div>
+
+      <!-- Slot Iklan Atas Daftar (Inline Ad #1 - Jauh dari tombol navigasi) -->
+      <div class="inline-ad-slot" id="ad-slot-kamus-top">
+        <span class="ad-badge-label">IKLAN SPONSOR</span>
+        <div class="ad-placeholder-box" id="amazon-ad-banner-top">
+          <!-- Tempelkan skrip / tag div Amazon Publisher Services (APS) atau AdMob Native di sini -->
+          Slot Iklan Atas (320×50 / Responsif)
+        </div>
+      </div>
+
+      <div id="wordList"></div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       TAB 2: KATA FAVORIT
+       ========================================== -->
+  <div id="tab-favorit" class="hidden">
+    <div class="container">
+      <div class="stats-bar">
+        <span id="favCount">0 kata tersimpan</span>
+        <span>Tersimpan offline di HP</span>
+      </div>
+      <div id="favList"></div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       TAB 3: LATIHAN & KUIS INTERAKTIF (4 MODE)
+       ========================================== -->
+  <div id="tab-kuis" class="hidden">
+    <div class="container">
+      <div class="stats-bar">
+        <span>Pilih Mode Latihan Kuis</span>
+        <span id="bestScoreLabel">Skor Terbaik: 0</span>
+      </div>
+
+      <!-- Pilihan 4 Mode Kuis -->
+      <div class="quiz-mode-grid">
+        <button class="mode-card-btn active" id="mode-en-id" onclick="setQuizMode('EN-ID', this)">🇬🇧 Inggris → 🇮🇩 Indo</button>
+        <button class="mode-card-btn" id="mode-id-en" onclick="setQuizMode('ID-EN', this)">🇮🇩 Indo → 🇬🇧 Inggris</button>
+        <button class="mode-card-btn" id="mode-listening" onclick="setQuizMode('LISTENING', this)">🎧 Kuis Mendengar (TTS)</button>
+        <button class="mode-card-btn" id="mode-sentence" onclick="setQuizMode('SENTENCE', this)">📝 Lengkapi Kalimat</button>
+      </div>
+
+      <!-- Kontainer Soal Kuis -->
+      <div class="quiz-card" id="quizContainer"></div>
+
+      <!-- Slot Iklan Bawah Kuis (Inline Ad #2 - Muncul alami di bawah area soal) -->
+      <div class="inline-ad-slot" id="ad-slot-quiz-bottom" style="margin-top: 16px;">
+        <span class="ad-badge-label">IKLAN SPONSOR</span>
+        <div class="ad-placeholder-box" id="amazon-ad-rect-quiz">
+          <!-- Tempelkan skrip / tag div Amazon Medium Rectangle (300×250) atau AdMob di sini -->
+          Slot Iklan Kotak Kuis (300×250)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       TAB 4: INFORMASI PENGEMBANG & KEBIJAKAN WAJIB
+       ========================================== -->
+  <div id="tab-info" class="hidden">
+    <div class="container">
+      <!-- Informasi Pengembang -->
+      <div class="info-section">
+        <h3>👨‍💻 Informasi Pengembang</h3>
+        <table class="dev-table">
+          <tr>
+            <td>Nama Aplikasi</td>
+            <td>Kamus Indonesia – Inggris Offline &amp; TTS</td>
+          </tr>
+          <tr>
+            <td>Versi Rilis</td>
+            <td>1.0.0 (Build 2026)</td>
+          </tr>
+          <tr>
+            <td>Pengembang</td>
+            <td>Amanda Studio Digital</td>
+          </tr>
+          <tr>
+            <td>Situs Resmi</td>
+            <td>apkandroid.web.id</td>
+          </tr>
+          <tr>
+            <td>Kontak Dukungan</td>
+            <td>support@apkandroid.web.id</td>
+          </tr>
+          <tr>
+            <td>Platform Target</td>
+            <td>Android &amp; Amazon Appstore</td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Tentang Aplikasi & Panduan TTS -->
+      <div class="info-section">
+        <h3>📘 Tentang Aplikasi &amp; Fitur Suara</h3>
+        <p style="margin-top:0;">
+          Aplikasi kamus dwibahasa ini dirancang untuk berjalan <strong>100% offline</strong> dengan dukungan teknologi <em>Text-to-Speech (TTS)</em> bawaan sistem Android untuk membantu pengguna mempelajari pelafalan bahasa Inggris (aksen US &amp; UK) serta bahasa Indonesia.
+        </p>
+        <p style="margin-bottom:0;">
+          <strong>Tips Jika Suara Tidak Keluar:</strong> Buka <em>Pengaturan HP &rarr; Aksesibilitas &rarr; Output Text-to-Speech</em>, lalu pastikan mesin <strong>Speech Recognition &amp; Synthesis from Google</strong> dalam keadaan aktif.
+        </p>
+      </div>
+
+      <!-- Kebijakan Privasi Wajib AdMob & Amazon Appstore -->
+      <div class="info-section">
+        <h3>🔒 Kebijakan Privasi (Privacy Policy)</h3>
+        <p style="margin-top:0;">
+          Kami menghormati privasi pengguna. Aplikasi ini <strong>tidak mengumpulkan, menyimpan, atau mengirimkan data pribadi</strong> (seperti nama, nomor telepon, kontak, atau lokasi GPS) ke server mana pun. Data kata favorit dan skor latihan hanya disimpan secara lokal di memori perangkat Anda.
+        </p>
+        <p style="margin-bottom:0;">
+          <strong>Pengungkapan Iklan &amp; SDK Pihak Ketiga:</strong> Untuk mendukung ketersediaan aplikasi secara gratis, aplikasi ini menampilkan iklan melalui layanan <strong>Google AdMob</strong> dan/atau <strong>Amazon Publisher Services (Amazon Ads)</strong>. Mitra periklanan tersebut dapat menggunakan pengidentifikasi iklan perangkat (<em>Advertising ID</em>) serta data non-pribadi guna menyajikan iklan yang relevan dan mencegah aktivitas tidak valid sesuai kebijakan privasi masing-masing penyedia.
+        </p>
+      </div>
+
+      <!-- Persyaratan Layanan & Hak Cipta -->
+      <div class="info-section">
+        <h3>⚖️ Ketentuan Penggunaan</h3>
+        <p style="margin:0;">
+          Seluruh basis data kosakata dan contoh kalimat disusun untuk tujuan edukasi dan referensi pribadi. Pengguna bebas menggunakan aplikasi ini secara luring (<em>offline</em>) untuk kebutuhan belajar maupun pekerjaan sehari-hari.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigasi Bawah -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchTab('kamus', this)">
+      <span class="nav-icon">📖</span>
+      <span>Kamus</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('favorit', this)">
+      <span class="nav-icon">⭐</span>
+      <span>Favorit</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('kuis', this)">
+      <span class="nav-icon">🎯</span>
+      <span>Kuis</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('info', this)">
+      <span class="nav-icon">👨‍💻</span>
+      <span>Pengembang</span>
+    </button>
+  </nav>
+
+  <!-- Slot Banner Bawah Tetap (Amazon Mobile Ads / AdMob Banner) -->
+  <div class="fixed-ad-banner" id="fixed-bottom-ad-wrapper">
+    <div id="amazon-ad-banner-bottom" style="width:100%; text-align:center; font-size:0.74rem; color:#4A4A4A;">
+      <!-- Tempelkan skrip / tag div Amazon Mobile Ads Banner (320×50) atau AdMob Banner di sini -->
+      <span class="ad-badge-label" style="margin-bottom:0; margin-right:6px;">IKLAN</span> Ruang Banner Bawah (320×50)
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // DATABASE KOSAKATA (240 KATA LENGKAP)
+    // ==========================================
+    const dictionaryData = [
+      { id: 1, ind: "Air", eng: "Water", phonetic: "/ˈwɔːtər/", type: "Kata Benda", cat: "Sehari-hari", exEn: "Please drink a glass of clean water.", exId: "Silakan minum segelas air bersih." },
+      { id: 2, ind: "Api", eng: "Fire", phonetic: "/ˈfaɪər/", type: "Kata Benda", cat: "Sehari-hari", exEn: "Keep matches away from the fire.", exId: "Jauhkan korek api dari api." },
+      { id: 3, ind: "Atap", eng: "Roof", phonetic: "/ruːf/", type: "Kata Benda", cat: "Sehari-hari", exEn: "We need to repair the leaking roof.", exId: "Kita perlu memperbaiki atap yang bocor." },
+      { id: 4, ind: "Baju / Pakaian", eng: "Clothes", phonetic: "/kloʊðz/", type: "Kata Benda", cat: "Sehari-hari", exEn: "Fold your clean clothes neatly.", exId: "Lipat pakaian bersihmu dengan rapi." },
+      { id: 5, ind: "Bantal", eng: "Pillow", phonetic: "/ˈpɪloʊ/", type: "Kata Benda", cat: "Sehari-hari", exEn: "This soft pillow helps me sleep well.", exId: "Bantal empuk ini membantuku tidur nyenyak." },
+      { id: 6, ind: "Beras", eng: "Rice", phonetic: "/raɪs/", type: "Kata Benda", cat: "Sehari-hari", exEn: "Rice is a staple food in Indonesia.", exId: "Beras adalah makanan pokok di Indonesia." },
+      { id: 7, ind: "Botol", eng: "Bottle", phonetic: "/ˈbɑːtl/", type: "Kata Benda", cat: "Sehari-hari", exEn: "Bring your own water bottle.", exId: "Bawa botol air minummu sendiri." },
+      { id: 8, ind: "Cermin", eng: "Mirror", phonetic: "/ˈmɪrər/", type: "Kata Benda", cat: "Sehari-hari", exEn: "She looked at herself in the mirror.", exId: "Dia melihat dirinya di depan cermin." },
+      { id: 9, ind: "Dapur", eng: "Kitchen", phonetic: "/ˈkɪtʃɪn/", type: "Kata Benda", cat: "Sehari-hari", exEn: "Mother is cooking dinner in the kitchen.", exId: "Ibu sedang memasak makan malam di dapur." },
+      { id: 10, ind: "Dompet", eng: "Wallet", phonetic: "/ˈwɑːlɪt/", type: "Kata Benda", cat: "Sehari-hari", exEn: "I keep my ID card inside my wallet.", exId: "Saya menyimpan kartu identitas di dalam dompet." },
+      { id: 11, ind: "Garam", eng: "Salt", phonetic: "/sɔːlt/", type: "Kata Benda", cat: "Sehari-hari", exEn: "Add a pinch of salt to the soup.", exId: "Tambahkan sejumput garam ke dalam sup." },
+      { id: 12, ind: "Gelas", eng: "Glass", phonetic: "/ɡlæs/", type: "Kata Benda", cat: "Sehari-hari", exEn: "Be careful not to drop the glass.", exId: "Hati-hati jangan sampai menjatuhkan gelas." },
+      { id: 13, ind: "Gula", eng: "Sugar", phonetic: "/ˈʃʊɡər/", type: "Kata Benda", cat: "Sehari-hari", exEn: "Too much sugar is not good for health.", exId: "Terlalu banyak gula tidak baik untuk kesehatan." },
+      { id: 14, ind: "Halaman Rumah", eng: "Yard", phonetic: "/jɑːrd/", type: "Kata Benda", cat: "Sehari-hari", exEn: "The children are playing in the yard.", exId: "Anak-anak sedang bermain di halaman rumah." },
+      { id: 15, ind: "Handuk", eng: "Towel", phonetic: "/ˈtaʊəl/", type: "Kata Benda", cat: "Sehari-hari", exEn: "Dry your hands with a clean towel.", exId: "Keringkan tanganmu dengan handuk bersih." },
+
+      { id: 16, ind: "Jendela", eng: "Window", phonetic: "/ˈwɪndoʊ/", type: "Kata Benda", cat: "Sehari-hari", exEn: "Open the window to let fresh air in.", exId: "Buka jendela agar udara segar masuk." },
+      { id: 17, ind: "Kamar Mandi", eng: "Bathroom", phonetic: "/ˈbæθruːm/", type: "Kata Benda", cat: "Sehari-hari", exEn: "The bathroom is at the end of the hall.", exId: "Kamar mandi berada di ujung lorong." },
+      { id: 18, ind: "Kamar Tidur", eng: "Bedroom", phonetic: "/ˈbedruːm/", type: "Kata Benda", cat: "Sehari-hari", exEn: "Clean your bedroom every weekend.", exId: "Bersihkan kamar tidurmu setiap akhir pekan." },
+      { id: 19, ind: "Kasur", eng: "Mattress", phonetic: "/ˈmætrəs/", type: "Kata Benda", cat: "Sehari-hari", exEn: "This new mattress is very comfortable.", exId: "Kasur baru ini sangat nyaman." },
+      { id: 20, ind: "Keluarga", eng: "Family", phonetic: "/ˈfæməli/", type: "Kata Benda", cat: "Sehari-hari", exEn: "We eat dinner together as a family.", exId: "Kami makan malam bersama sebagai keluarga." },
+      { id: 21, ind: "Kunci", eng: "Key", phonetic: "/kiː/", type: "Kata Benda", cat: "Sehari-hari", exEn: "Do not forget to lock the door with the key.", exId: "Jangan lupa mengunci pintu dengan kunci." },
+      { id: 22, ind: "Kursi", eng: "Chair", phonetic: "/tʃer/", type: "Kata Benda", cat: "Sehari-hari", exEn: "Please have a seat on that wooden chair.", exId: "Silakan duduk di kursi kayu itu." },
+      { id: 23, ind: "Lampu", eng: "Lamp", phonetic: "/læmp/", type: "Kata Benda", cat: "Sehari-hari", exEn: "Turn off the lamp before sleeping.", exId: "Matikan lampu sebelum tidur." },
+      { id: 24, ind: "Lantai", eng: "Floor", phonetic: "/flɔːr/", type: "Kata Benda", cat: "Sehari-hari", exEn: "Sweep and mop the living room floor.", exId: "Sapu dan pel lantai ruang tamu." },
+      { id: 25, ind: "Lemari", eng: "Cabinet", phonetic: "/ˈkæbɪnət/", type: "Kata Benda", cat: "Sehari-hari", exEn: "Store the plates inside the kitchen cabinet.", exId: "Simpan piring-piring di dalam lemari dapur." },
+      { id: 26, ind: "Makanan", eng: "Food", phonetic: "/fuːd/", type: "Kata Benda", cat: "Sehari-hari", exEn: "Traditional Indonesian food is rich in spices.", exId: "Makanan tradisional Indonesia kaya akan rempah." },
+      { id: 27, ind: "Meja", eng: "Table", phonetic: "/ˈteɪbl/", type: "Kata Benda", cat: "Sehari-hari", exEn: "Put the books on the study table.", exId: "Letakkan buku-buku di atas meja belajar." },
+      { id: 28, ind: "Minuman", eng: "Beverage", phonetic: "/ˈbevərɪdʒ/", type: "Kata Benda", cat: "Sehari-hari", exEn: "Hot tea is my favorite morning beverage.", exId: "Teh hangat adalah minuman pagi favorit saya." },
+      { id: 29, ind: "Pintu", eng: "Door", phonetic: "/dɔːr/", type: "Kata Benda", cat: "Sehari-hari", exEn: "Please close the front door gently.", exId: "Tolong tutup pintu depan dengan pelan." },
+      { id: 30, ind: "Sabun", eng: "Soap", phonetic: "/soʊp/", type: "Kata Benda", cat: "Sehari-hari", exEn: "Wash your hands with soap and water.", exId: "Cuci tanganmu dengan sabun dan air." },
+      { id: 31, ind: "Sapu", eng: "Broom", phonetic: "/bruːm/", type: "Kata Benda", cat: "Sehari-hari", exEn: "Use a broom to clean the dusty floor.", exId: "Gunakan sapu untuk membersihkan lantai yang berdebu." },
+      { id: 32, ind: "Selimut", eng: "Blanket", phonetic: "/ˈblæŋkɪt/", type: "Kata Benda", cat: "Sehari-hari", exEn: "The night is cold, so use a thick blanket.", exId: "Malam ini dingin, jadi gunakan selimut tebal." },
+      { id: 33, ind: "Sendok", eng: "Spoon", phonetic: "/spuːn/", type: "Kata Benda", cat: "Sehari-hari", exEn: "Eat the soup with a clean spoon.", exId: "Makan sup itu menggunakan sendok bersih." },
+      { id: 34, ind: "Sepatu", eng: "Shoes", phonetic: "/ʃuːz/", type: "Kata Benda", cat: "Sehari-hari", exEn: "Put your shoes on the rack outside.", exId: "Letakkan sepatumu di rak bagian luar." },
+      { id: 35, ind: "Sikat Gigi", eng: "Toothbrush", phonetic: "/ˈtuːθbrʌʃ/", type: "Kata Benda", cat: "Sehari-hari", exEn: "Replace your toothbrush every three months.", exId: "Ganti sikat gigimu setiap tiga bulan." },
+      { id: 36, ind: "Tangga", eng: "Stairs", phonetic: "/sterz/", type: "Kata Benda", cat: "Sehari-hari", exEn: "Walk carefully when going down the stairs.", exId: "Berjalanlah dengan hati-hati saat menuruni tangga." },
+      { id: 37, ind: "Tas", eng: "Bag", phonetic: "/bæɡ/", type: "Kata Benda", cat: "Sehari-hari", exEn: "Pack your books inside your school bag.", exId: "Masukkan buku-bukumu ke dalam tas sekolah." },
+      { id: 38, ind: "Tetangga", eng: "Neighbor", phonetic: "/ˈneɪbər/", type: "Kata Benda", cat: "Sehari-hari", exEn: "Our next-door neighbor is very helpful.", exId: "Tetangga sebelah rumah kami sangat suka membantu." },
+      { id: 39, ind: "Topi", eng: "Hat", phonetic: "/hæt/", type: "Kata Benda", cat: "Sehari-hari", exEn: "Wear a hat under the hot sun.", exId: "Pakai topi di bawah terik matahari." },
+      { id: 40, ind: "Uang", eng: "Money", phonetic: "/ˈmʌni/", type: "Kata Benda", cat: "Sehari-hari", exEn: "Save a portion of your money every month.", exId: "Tabung sebagian uangmu setiap bulan." },
+      { id: 41, ind: "Waktu", eng: "Time", phonetic: "/taɪm/", type: "Kata Benda", cat: "Sehari-hari", exEn: "Manage your time wisely every day.", exId: "Atur waktumu dengan bijaksana setiap hari." },
+      { id: 42, ind: "Pagi", eng: "Morning", phonetic: "/ˈmɔːrnɪŋ/", type: "Kata Benda", cat: "Sehari-hari", exEn: "The morning air feels fresh and cool.", exId: "Udara pagi terasa segar dan sejuk." },
+      { id: 43, ind: "Siang", eng: "Afternoon", phonetic: "/ˌæftərˈnuːn/", type: "Kata Benda", cat: "Sehari-hari", exEn: "We will meet again this afternoon.", exId: "Kita akan bertemu lagi siang ini." },
+      { id: 44, ind: "Malam", eng: "Night", phonetic: "/naɪt/", type: "Kata Benda", cat: "Sehari-hari", exEn: "The stars shine brightly at night.", exId: "Bintang-bintang bersinar terang pada malam hari." },
+      { id: 45, ind: "Hari Ini", eng: "Today", phonetic: "/təˈdeɪ/", type: "Kata Keterangan", cat: "Sehari-hari", exEn: "What is your plan for today?", exId: "Apa rencanamu untuk hari ini?" },
+
+      { id: 46, ind: "Berbicara", eng: "Speak", phonetic: "/spiːk/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "Speak clearly so everyone can hear you.", exId: "Berbicaralah dengan jelas agar semua orang dapat mendengarmu." },
+      { id: 47, ind: "Berjalan", eng: "Walk", phonetic: "/wɔːk/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "We walk to the park every evening.", exId: "Kami berjalan kaki ke taman setiap sore." },
+      { id: 48, ind: "Berlari", eng: "Run", phonetic: "/rʌn/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "Athletes run around the track daily.", exId: "Para atlet berlari mengelilingi lintasan setiap hari." },
+      { id: 49, ind: "Bermain", eng: "Play", phonetic: "/pleɪ/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "Children love to play outside after school.", exId: "Anak-anak suka bermain di luar sepulang sekolah." },
+      { id: 50, ind: "Bertanya", eng: "Ask", phonetic: "/æsk/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "Do not hesitate to ask when confused.", exId: "Jangan ragu untuk bertanya saat bingung." },
+      { id: 51, ind: "Buka / Membuka", eng: "Open", phonetic: "/ˈoʊpən/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "Please open your book to page ten.", exId: "Silakan buka bukumu ke halaman sepuluh." },
+      { id: 52, ind: "Datang", eng: "Come", phonetic: "/kʌm/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "Come to our house this Sunday.", exId: "Datanglah ke rumah kami hari Minggu ini." },
+      { id: 53, ind: "Duduk", eng: "Sit", phonetic: "/sɪt/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "Please sit down and relax for a moment.", exId: "Silakan duduk dan bersantai sejenak." },
+      { id: 54, ind: "Ingat / Mengingat", eng: "Remember", phonetic: "/rɪˈmembər/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "Always remember to lock your bicycle.", exId: "Selalu ingat untuk mengunci sepedamu." },
+      { id: 55, ind: "Lupa / Melupakan", eng: "Forget", phonetic: "/fərˈɡet/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "Do not forget to bring your umbrella.", exId: "Jangan lupa membawa payungmu." },
+      { id: 56, ind: "Makan", eng: "Eat", phonetic: "/iːt/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "Eat vegetables and fruits every day.", exId: "Makanlah sayuran dan buah-buahan setiap hari." },
+      { id: 57, ind: "Melihat", eng: "See", phonetic: "/siː/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "Can you see the mountain from here?", exId: "Bisakah kamu melihat gunung dari sini?" },
+      { id: 58, ind: "Memasak", eng: "Cook", phonetic: "/kʊk/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "He likes to cook fried rice for breakfast.", exId: "Dia suka memasak nasi goreng untuk sarapan." },
+      { id: 59, ind: "Membantu", eng: "Help", phonetic: "/help/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "Thank you for helping me carry the bags.", exId: "Terima kasih telah membantuku membawakan tas." },
+      { id: 60, ind: "Membawa", eng: "Bring", phonetic: "/brɪŋ/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "Bring a pen and notebook to the class.", exId: "Bawa pulpen dan buku catatan ke kelas." },
+      { id: 61, ind: "Membeli", eng: "Buy", phonetic: "/baɪ/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "I want to buy fresh fruit at the market.", exId: "Saya ingin membeli buah segar di pasar." },
+      { id: 62, ind: "Memberi", eng: "Give", phonetic: "/ɡɪv/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "Give this letter to the front desk.", exId: "Berikan surat ini ke meja resepsionis." },
+      { id: 63, ind: "Membersihkan", eng: "Clean", phonetic: "/kliːn/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "Clean the dining table after eating.", exId: "Bersihkan meja makan setelah makan." },
+      { id: 64, ind: "Membuat", eng: "Make", phonetic: "/meɪk/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "Let us make a cup of warm tea.", exId: "Mari kita buat secangkir teh hangat." },
+      { id: 65, ind: "Memilih", eng: "Choose", phonetic: "/tʃuːz/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "Choose the best answer from the list.", exId: "Pilih jawaban terbaik dari daftar tersebut." },
+      { id: 66, ind: "Meminjam", eng: "Borrow", phonetic: "/ˈbɑːroʊ/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "May I borrow your dictionary for a while?", exId: "Bolehkah saya meminjam kamusmu sebentar?" },
+      { id: 67, ind: "Mencari", eng: "Search", phonetic: "/sɜːrtʃ/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "Search for new words in this app.", exId: "Cari kata-kata baru di dalam aplikasi ini." },
+      { id: 68, ind: "Mencuci", eng: "Wash", phonetic: "/wɑːʃ/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "Wash the dishes right after dinner.", exId: "Cuci piring segera setelah makan malam." },
+      { id: 69, ind: "Mendengar", eng: "Listen", phonetic: "/ˈlɪsn/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "Listen carefully to the pronunciation.", exId: "Dengarkan pelafalannya dengan saksama." },
+      { id: 70, ind: "Menemukan", eng: "Find", phonetic: "/faɪnd/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "Did you find your lost car keys?", exId: "Apakah kamu menemukan kunci mobilmu yang hilang?" },
+      { id: 71, ind: "Mengirim", eng: "Send", phonetic: "/send/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "Send the package before noon.", exId: "Kirimkan paket tersebut sebelum tengah hari." },
+      { id: 72, ind: "Menunggu", eng: "Wait", phonetic: "/weɪt/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "Please wait here for five minutes.", exId: "Silakan tunggu di sini selama lima menit." },
+      { id: 73, ind: "Menutup", eng: "Close", phonetic: "/kloʊz/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "Close the gate when leaving the house.", exId: "Tutup gerbang saat meninggalkan rumah." },
+      { id: 74, ind: "Minum", eng: "Drink", phonetic: "/drɪŋk/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "Drink enough water during hot weather.", exId: "Minum air yang cukup saat cuaca panas." },
+      { id: 75, ind: "Tidur", eng: "Sleep", phonetic: "/sliːp/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "Adults need seven to eight hours of sleep.", exId: "Orang dewasa butuh tujuh hingga delapan jam tidur." },
+      { id: 76, ind: "Adil", eng: "Fair", phonetic: "/fer/", type: "Kata Sifat", cat: "Kata Sifat", exEn: "A good leader makes fair decisions.", exId: "Pemimpin yang baik membuat keputusan yang adil." },
+      { id: 77, ind: "Aman", eng: "Safe", phonetic: "/seɪf/", type: "Kata Sifat", cat: "Kata Sifat", exEn: "Keep your password in a safe place.", exId: "Simpan kata sandimu di tempat yang aman." },
+      { id: 78, ind: "Baru", eng: "New", phonetic: "/nuː/", type: "Kata Sifat", cat: "Kata Sifat", exEn: "I bought a new pair of running shoes.", exId: "Saya membeli sepasang sepatu lari baru." },
+      { id: 79, ind: "Bersih", eng: "Clean", phonetic: "/kliːn/", type: "Kata Sifat", cat: "Kata Sifat", exEn: "Keep the classroom clean and tidy.", exId: "Jaga ruang kelas tetap bersih dan rapi." },
+      { id: 80, ind: "Besar", eng: "Big", phonetic: "/bɪɡ/", type: "Kata Sifat", cat: "Kata Sifat", exEn: "Jakarta is a very big and busy city.", exId: "Jakarta adalah kota yang sangat besar dan sibuk." },
+      { id: 81, ind: "Bijaksana", eng: "Wise", phonetic: "/waɪz/", type: "Kata Sifat", cat: "Kata Sifat", exEn: "Listening to elders is a wise habit.", exId: "Mendengarkan orang tua adalah kebiasaan yang bijaksana." },
+      { id: 82, ind: "Cepat", eng: "Fast", phonetic: "/fæst/", type: "Kata Sifat", cat: "Kata Sifat", exEn: "Modern trains are very fast and reliable.", exId: "Kereta modern sangat cepat dan dapat diandalkan." },
+      { id: 83, ind: "Dingin", eng: "Cold", phonetic: "/koʊld/", type: "Kata Sifat", cat: "Kata Sifat", exEn: "Drink warm ginger tea on a cold night.", exId: "Minum teh jahe hangat pada malam yang dingin." },
+      { id: 84, ind: "Gembira / Senang", eng: "Happy", phonetic: "/ˈhæpi/", type: "Kata Sifat", cat: "Kata Sifat", exEn: "She feels happy after passing the exam.", exId: "Dia merasa senang setelah lulus ujian." },
+      { id: 85, ind: "Hati-hati", eng: "Careful", phonetic: "/ˈkerfl/", type: "Kata Sifat", cat: "Kata Sifat", exEn: "Be careful when crossing the busy street.", exId: "Berhati-hatilah saat menyeberangi jalan yang ramai." },
+      { id: 86, ind: "Indah / Cantik", eng: "Beautiful", phonetic: "/ˈbjuːtɪfl/", type: "Kata Sifat", cat: "Kata Sifat", exEn: "The sunset at the beach looks beautiful.", exId: "Matahari terbenam di pantai terlihat sangat indah." },
+      { id: 87, ind: "Jujur", eng: "Honest", phonetic: "/ˈɑːnɪst/", type: "Kata Sifat", cat: "Kata Sifat", exEn: "Honest people always earn trust easily.", exId: "Orang yang jujur selalu mudah mendapatkan kepercayaan." },
+      { id: 88, ind: "Kaya", eng: "Rich", phonetic: "/rɪtʃ/", type: "Kata Sifat", cat: "Kata Sifat", exEn: "Indonesia is rich in natural resources.", exId: "Indonesia kaya akan sumber daya alam." },
+      { id: 89, ind: "Kecil", eng: "Small", phonetic: "/smɔːl/", type: "Kata Sifat", cat: "Kata Sifat", exEn: "A small step today leads to big results.", exId: "Langkah kecil hari ini menghasilkan capaian besar." },
+      { id: 90, ind: "Kuat", eng: "Strong", phonetic: "/strɔːŋ/", type: "Kata Sifat", cat: "Kata Sifat", exEn: "Regular exercise builds a strong body.", exId: "Olahraga teratur membentuk tubuh yang kuat." },
+
+      { id: 91, ind: "Lambat", eng: "Slow", phonetic: "/sloʊ/", type: "Kata Sifat", cat: "Kata Sifat", exEn: "The traffic is very slow during rush hour.", exId: "Lalu lintas sangat lambat pada jam sibuk." },
+      { id: 92, ind: "Lapar", eng: "Hungry", phonetic: "/ˈhʌŋɡri/", type: "Kata Sifat", cat: "Kata Sifat", exEn: "I feel hungry after walking for two hours.", exId: "Saya merasa lapar setelah berjalan selama dua jam." },
+      { id: 93, ind: "Lelah", eng: "Tired", phonetic: "/ˈtaɪərd/", type: "Kata Sifat", cat: "Kata Sifat", exEn: "Take a short rest if you feel tired.", exId: "Istirahatlah sejenak jika kamu merasa lelah." },
+      { id: 94, ind: "Mahal", eng: "Expensive", phonetic: "/ɪkˈspensɪv/", type: "Kata Sifat", cat: "Kata Sifat", exEn: "Quality leather jackets are usually expensive.", exId: "Jaket kulit berkualitas biasanya mahal." },
+      { id: 95, ind: "Murah", eng: "Cheap", phonetic: "/tʃiːp/", type: "Kata Sifat", cat: "Kata Sifat", exEn: "Fresh vegetables at the local market are cheap.", exId: "Sayuran segar di pasar tradisional harganya murah." },
+      { id: 96, ind: "Panas", eng: "Hot", phonetic: "/hɑːt/", type: "Kata Sifat", cat: "Kata Sifat", exEn: "Be careful, the coffee is still very hot.", exId: "Hati-hati, kopinya masih sangat panas." },
+      { id: 97, ind: "Penting", eng: "Important", phonetic: "/ɪmˈpɔːrtnt/", type: "Kata Sifat", cat: "Kata Sifat", exEn: "Reading instructions is very important.", exId: "Membaca petunjuk adalah hal yang sangat penting." },
+      { id: 98, ind: "Pintar / Cerdas", eng: "Smart", phonetic: "/smɑːrt/", type: "Kata Sifat", cat: "Kata Sifat", exEn: "She found a smart solution to the problem.", exId: "Dia menemukan solusi cerdas untuk masalah tersebut." },
+      { id: 99, ind: "Ramah", eng: "Friendly", phonetic: "/ˈfrendli/", type: "Kata Sifat", cat: "Kata Sifat", exEn: "The shopkeeper greeted us with a friendly smile.", exId: "Pemilik toko menyapa kami dengan senyum ramah." },
+      { id: 100, ind: "Rapi", eng: "Neat", phonetic: "/niːt/", type: "Kata Sifat", cat: "Kata Sifat", exEn: "Keep your desk neat so you can focus better.", exId: "Jaga mejamu tetap rapi agar kamu bisa fokus lebih baik." },
+      { id: 101, ind: "Sabar", eng: "Patient", phonetic: "/ˈpeɪʃnt/", type: "Kata Sifat", cat: "Kata Sifat", exEn: "Good teachers are always patient with students.", exId: "Guru yang baik selalu sabar terhadap murid-muridnya." },
+      { id: 102, ind: "Sulit", eng: "Difficult", phonetic: "/ˈdɪfɪkəlt/", type: "Kata Sifat", cat: "Kata Sifat", exEn: "Practice makes difficult tasks much easier.", exId: "Latihan membuat tugas yang sulit menjadi jauh lebih mudah." },
+      { id: 103, ind: "Mudah", eng: "Easy", phonetic: "/ˈiːzi/", type: "Kata Sifat", cat: "Kata Sifat", exEn: "This dictionary is very easy to use offline.", exId: "Kamus ini sangat mudah digunakan secara luring." },
+      { id: 104, ind: "Tinggi", eng: "High", phonetic: "/haɪ/", type: "Kata Sifat", cat: "Kata Sifat", exEn: "We climbed to the top of a high hill.", exId: "Kami mendaki ke puncak sebuah bukit yang tinggi." },
+      { id: 105, ind: "Rendah", eng: "Low", phonetic: "/loʊ/", type: "Kata Sifat", cat: "Kata Sifat", exEn: "Charge your phone when the battery is low.", exId: "Isi daya ponselmu saat baterainya rendah." },
+      { id: 106, ind: "Anggaran", eng: "Budget", phonetic: "/ˈbʌdʒɪt/", type: "Kata Benda", cat: "Bisnis & Kerja", exEn: "We must plan our monthly budget carefully.", exId: "Kita harus merencanakan anggaran bulanan dengan cermat." },
+      { id: 107, ind: "Bekerja", eng: "Work", phonetic: "/wɜːrk/", type: "Kata Kerja", cat: "Bisnis & Kerja", exEn: "They work together to finish the project.", exId: "Mereka bekerja sama untuk menyelesaikan proyek tersebut." },
+      { id: 108, ind: "Cabang", eng: "Branch", phonetic: "/bræntʃ/", type: "Kata Benda", cat: "Bisnis & Kerja", exEn: "Our company opened a new branch in Bekasi.", exId: "Perusahaan kami membuka cabang baru di Bekasi." },
+      { id: 109, ind: "Diskusi", eng: "Discussion", phonetic: "/dɪˈskʌʃn/", type: "Kata Benda", cat: "Bisnis & Kerja", exEn: "The team held a productive discussion.", exId: "Tim mengadakan diskusi yang produktif." },
+      { id: 110, ind: "Faktur / Tagihan", eng: "Invoice", phonetic: "/ˈɪnvɔɪs/", type: "Kata Benda", cat: "Bisnis & Kerja", exEn: "Please check the total amount on the invoice.", exId: "Silakan periksa jumlah total pada faktur." },
+      { id: 111, ind: "Gaji", eng: "Salary", phonetic: "/ˈsæləri/", type: "Kata Benda", cat: "Bisnis & Kerja", exEn: "Her monthly salary was transferred today.", exId: "Gaji bulanannya telah ditransfer hari ini." },
+      { id: 112, ind: "Harga", eng: "Price", phonetic: "/praɪs/", type: "Kata Benda", cat: "Bisnis & Kerja", exEn: "We offer competitive prices for all products.", exId: "Kami menawarkan harga yang bersaing untuk semua produk." },
+      { id: 113, ind: "Jadwal", eng: "Schedule", phonetic: "/ˈskedʒuːl/", type: "Kata Benda", cat: "Bisnis & Kerja", exEn: "Send me your meeting schedule for next week.", exId: "Kirimkan jadwal rapatmu untuk minggu depan." },
+      { id: 114, ind: "Kantor", eng: "Office", phonetic: "/ˈɔːfɪs/", type: "Kata Benda", cat: "Bisnis & Kerja", exEn: "The office opens at eight in the morning.", exId: "Kantor buka pada pukul delapan pagi." },
+      { id: 115, ind: "Karyawan", eng: "Employee", phonetic: "/ɪmˈplɔɪiː/", type: "Kata Benda", cat: "Bisnis & Kerja", exEn: "Every employee received safety training.", exId: "Setiap karyawan menerima pelatihan keselamatan." },
+      { id: 116, ind: "Keputusan", eng: "Decision", phonetic: "/dɪˈsɪʒn/", type: "Kata Benda", cat: "Bisnis & Kerja", exEn: "The manager approved the final decision.", exId: "Manajer menyetujui keputusan akhir tersebut." },
+      { id: 117, ind: "Kesempatan", eng: "Opportunity", phonetic: "/ˌɑːpərˈtuːnəti/", type: "Kata Benda", cat: "Bisnis & Kerja", exEn: "Never miss a good business opportunity.", exId: "Jangan pernah lewatkan kesempatan bisnis yang baik." },
+      { id: 118, ind: "Keuntungan", eng: "Profit", phonetic: "/ˈprɑːfɪt/", type: "Kata Benda", cat: "Bisnis & Kerja", exEn: "The store increased its profit this quarter.", exId: "Toko tersebut meningkatkan keuntungannya kuartal ini." },
+      { id: 119, ind: "Kontrak", eng: "Contract", phonetic: "/ˈkɑːntrækt/", type: "Kata Benda", cat: "Bisnis & Kerja", exEn: "Read every clause before signing the contract.", exId: "Baca setiap pasal sebelum menandatangani kontrak." },
+      { id: 120, ind: "Kualitas", eng: "Quality", phonetic: "/ˈkwɑːləti/", type: "Kata Benda", cat: "Bisnis & Kerja", exEn: "High quality builds long-term customer trust.", exId: "Kualitas tinggi membangun kepercayaan pelanggan jangka panjang." },
+      { id: 121, ind: "Laporan", eng: "Report", phonetic: "/rɪˈpɔːrt/", type: "Kata Benda", cat: "Bisnis & Kerja", exEn: "Submit the monthly sales report on Friday.", exId: "Serahkan laporan penjualan bulanan pada hari Jumat." },
+      { id: 122, ind: "Layanan", eng: "Service", phonetic: "/ˈsɜːrvɪs/", type: "Kata Benda", cat: "Bisnis & Kerja", exEn: "Fast customer service makes buyers return.", exId: "Layanan pelanggan yang cepat membuat pembeli kembali." },
+      { id: 123, ind: "Manajer", eng: "Manager", phonetic: "/ˈmænɪdʒər/", type: "Kata Benda", cat: "Bisnis & Kerja", exEn: "The branch manager welcomed the new staff.", exId: "Manajer cabang menyambut staf baru tersebut." },
+      { id: 124, ind: "Modal", eng: "Capital", phonetic: "/ˈkæpɪtl/", type: "Kata Benda", cat: "Bisnis & Kerja", exEn: "Starting a small shop requires careful capital.", exId: "Memulai toko kecil membutuhkan modal yang terencana." },
+      { id: 125, ind: "Pelanggan", eng: "Customer", phonetic: "/ˈkʌstəmər/", type: "Kata Benda", cat: "Bisnis & Kerja", exEn: "Every customer deserves polite assistance.", exId: "Setiap pelanggan berhak mendapatkan bantuan yang sopan." },
+      { id: 126, ind: "Pemasaran", eng: "Marketing", phonetic: "/ˈmɑːrkɪtɪŋ/", type: "Kata Benda", cat: "Bisnis & Kerja", exEn: "Digital marketing helps reach wider buyers.", exId: "Pemasaran digital membantu menjangkau pembeli lebih luas." },
+      { id: 127, ind: "Pembayaran", eng: "Payment", phonetic: "/ˈpeɪmənt/", type: "Kata Benda", cat: "Bisnis & Kerja", exEn: "Confirm your payment to process the order.", exId: "Konfirmasikan pembayaran Anda untuk memproses pesanan." },
+      { id: 128, ind: "Pengalaman", eng: "Experience", phonetic: "/ɪkˈspɪriəns/", type: "Kata Benda", cat: "Bisnis & Kerja", exEn: "Work experience teaches practical skills.", exId: "Pengalaman kerja mengajarkan keterampilan praktis." },
+      { id: 129, ind: "Penjualan", eng: "Sales", phonetic: "/seɪlz/", type: "Kata Benda", cat: "Bisnis & Kerja", exEn: "Online sales grew steadily last month.", exId: "Penjualan daring tumbuh stabil bulan lalu." },
+      { id: 130, ind: "Perusahaan", eng: "Company", phonetic: "/ˈkʌmpəni/", type: "Kata Benda", cat: "Bisnis & Kerja", exEn: "Our company values honesty and teamwork.", exId: "Perusahaan kami menghargai kejujuran dan kerja tim." },
+      { id: 131, ind: "Pesanan", eng: "Order", phonetic: "/ˈɔːrdər/", type: "Kata Benda", cat: "Bisnis & Kerja", exEn: "Your printing order is ready for pickup.", exId: "Pesanan cetakan Anda sudah siap diambil." },
+      { id: 132, ind: "Rapat / Pertemuan", eng: "Meeting", phonetic: "/ˈmiːtɪŋ/", type: "Kata Benda", cat: "Bisnis & Kerja", exEn: "The weekly team meeting begins at nine.", exId: "Rapat tim mingguan dimulai pukul sembilan." },
+      { id: 133, ind: "Rekan Kerja", eng: "Colleague", phonetic: "/ˈkɑːliːɡ/", type: "Kata Benda", cat: "Bisnis & Kerja", exEn: "Discuss the project timeline with your colleague.", exId: "Diskusikan jadwal proyek dengan rekan kerjamu." },
+      { id: 134, ind: "Stok / Persediaan", eng: "Inventory", phonetic: "/ˈɪnvəntɔːri/", type: "Kata Benda", cat: "Bisnis & Kerja", exEn: "Check the warehouse inventory every Monday.", exId: "Periksa persediaan gudang setiap hari Senin." },
+      { id: 135, ind: "Tujuan / Target", eng: "Goal", phonetic: "/ɡoʊl/", type: "Kata Benda", cat: "Bisnis & Kerja", exEn: "Clear goals keep the whole team motivated.", exId: "Target yang jelas menjaga seluruh tim tetap termotivasi." },
+
+      { id: 136, ind: "Bandara", eng: "Airport", phonetic: "/ˈerpɔːrt/", type: "Kata Benda", cat: "Perjalanan", exEn: "Arrive at the airport two hours before flight.", exId: "Tiba di bandara dua jam sebelum penerbangan." },
+      { id: 137, ind: "Berangkat", eng: "Depart", phonetic: "/dɪˈpɑːrt/", type: "Kata Kerja", cat: "Perjalanan", exEn: "The express train will depart on time.", exId: "Kereta ekspres akan berangkat tepat waktu." },
+      { id: 138, ind: "Bagasi / Koper", eng: "Luggage", phonetic: "/ˈlʌɡɪdʒ/", type: "Kata Benda", cat: "Perjalanan", exEn: "Keep an eye on your luggage at the station.", exId: "Awasi koper Anda di stasiun." },
+      { id: 139, ind: "Jembatan", eng: "Bridge", phonetic: "/brɪdʒ/", type: "Kata Benda", cat: "Perjalanan", exEn: "Cross the long bridge to reach the island.", exId: "Seberangi jembatan panjang itu untuk mencapai pulau." },
+      { id: 140, ind: "Kapal Laut", eng: "Ship", phonetic: "/ʃɪp/", type: "Kata Benda", cat: "Perjalanan", exEn: "The passenger ship sailed across the calm sea.", exId: "Kapal penumpang berlayar melintasi laut yang tenang." },
+      { id: 141, ind: "Keberangkatan", eng: "Departure", phonetic: "/dɪˈpɑːrtʃər/", type: "Kata Benda", cat: "Perjalanan", exEn: "Verify your departure gate on the screen.", exId: "Pastikan gerbang keberangkatan Anda di layar." },
+      { id: 142, ind: "Kedatangan", eng: "Arrival", phonetic: "/əˈraɪvl/", type: "Kata Benda", cat: "Perjalanan", exEn: "We waited at the arrival hall for our guests.", exId: "Kami menunggu tamu kami di aula kedatangan." },
+      { id: 143, ind: "Kereta Api", eng: "Train", phonetic: "/treɪn/", type: "Kata Benda", cat: "Perjalanan", exEn: "Traveling by train is fast and comfortable.", exId: "Bepergian dengan kereta api cepat dan nyaman." },
+      { id: 144, ind: "Liburan", eng: "Vacation", phonetic: "/veɪˈkeɪʃn/", type: "Kata Benda", cat: "Perjalanan", exEn: "They enjoyed a relaxing beach vacation.", exId: "Mereka menikmati liburan pantai yang santai." },
+      { id: 145, ind: "Pantai", eng: "Beach", phonetic: "/biːtʃ/", type: "Kata Benda", cat: "Perjalanan", exEn: "The white sand beach looks stunning at sunrise.", exId: "Pantai berpasir putih itu tampak memukau saat matahari terbit." },
+      { id: 146, ind: "Paspor", eng: "Passport", phonetic: "/ˈpæspɔːrt/", type: "Kata Benda", cat: "Perjalanan", exEn: "Check your passport expiration date before flying.", exId: "Periksa tanggal kedaluwarsa paspor Anda sebelum terbang." },
+      { id: 147, ind: "Pelabuhan", eng: "Harbor", phonetic: "/ˈhɑːrbər/", type: "Kata Benda", cat: "Perjalanan", exEn: "Many fishing boats anchored at the harbor.", exId: "Banyak perahu nelayan berlabuh di pelabuhan." },
+      { id: 148, ind: "Pemandu Wisata", eng: "Tour Guide", phonetic: "/tʊr ɡaɪd/", type: "Kata Benda", cat: "Perjalanan", exEn: "Our tour guide explained the temple history.", exId: "Pemandu wisata kami menjelaskan sejarah candi tersebut." },
+      { id: 149, ind: "Penerbangan", eng: "Flight", phonetic: "/flaɪt/", type: "Kata Benda", cat: "Perjalanan", exEn: "The morning flight to Yogyakarta takes one hour.", exId: "Penerbangan pagi ke Yogyakarta memakan waktu satu jam." },
+      { id: 150, ind: "Penginapan / Hotel", eng: "Accommodation", phonetic: "/əˌkɑːməˈdeɪʃn/", type: "Kata Benda", cat: "Perjalanan", exEn: "Book your hotel accommodation well in advance.", exId: "Pesan penginapan hotel Anda jauh-jauh hari." },
+      { id: 151, ind: "Penumpang", eng: "Passenger", phonetic: "/ˈpæsɪndʒər/", type: "Kata Benda", cat: "Perjalanan", exEn: "Every passenger must fasten their seatbelt.", exId: "Setiap penumpang wajib mengenakan sabuk pengaman." },
+      { id: 152, ind: "Perjalanan", eng: "Journey", phonetic: "/ˈdʒɜːrni/", type: "Kata Benda", cat: "Perjalanan", exEn: "The overland journey took six hours.", exId: "Perjalanan darat tersebut memakan waktu enam jam." },
+      { id: 153, ind: "Peta", eng: "Map", phonetic: "/mæp/", type: "Kata Benda", cat: "Perjalanan", exEn: "Use an offline map when exploring new cities.", exId: "Gunakan peta luring saat menjelajahi kota baru." },
+      { id: 154, ind: "Stasiun", eng: "Station", phonetic: "/ˈsteɪʃn/", type: "Kata Benda", cat: "Perjalanan", exEn: "The central train station is near the hotel.", exId: "Stasiun kereta pusat berada di dekat hotel." },
+      { id: 155, ind: "Tiket", eng: "Ticket", phonetic: "/ˈtɪkɪt/", type: "Kata Benda", cat: "Perjalanan", exEn: "Show your digital ticket at the entrance gate.", exId: "Tunjukkan tiket digital Anda di gerbang masuk." },
+      { id: 156, ind: "Tujuan", eng: "Destination", phonetic: "/ˌdestɪˈneɪʃn/", type: "Kata Benda", cat: "Perjalanan", exEn: "Bali is a popular holiday destination.", exId: "Bali adalah tujuan liburan yang populer." },
+      { id: 157, ind: "Wisatawan", eng: "Tourist", phonetic: "/ˈtʊrɪst/", type: "Kata Benda", cat: "Perjalanan", exEn: "Many tourists visit cultural heritage sites.", exId: "Banyak wisatawan mengunjungi situs warisan budaya." },
+      { id: 158, ind: "Belajar", eng: "Study", phonetic: "/ˈstʌdi/", type: "Kata Kerja", cat: "Pendidikan", exEn: "Students study hard before final exams.", exId: "Para siswa belajar giat sebelum ujian akhir." },
+      { id: 159, ind: "Beasiswa", eng: "Scholarship", phonetic: "/ˈskɑːlərʃɪp/", type: "Kata Benda", cat: "Pendidikan", exEn: "She won a full university scholarship.", exId: "Dia memenangkan beasiswa universitas penuh." },
+      { id: 160, ind: "Buku Catatan", eng: "Notebook", phonetic: "/ˈnoʊtbʊk/", type: "Kata Benda", cat: "Pendidikan", exEn: "Write important formulas in your notebook.", exId: "Tulis rumus-rumus penting di buku catatanmu." },
+      { id: 161, ind: "Dosen / Profesor", eng: "Lecturer", phonetic: "/ˈlektʃərər/", type: "Kata Benda", cat: "Pendidikan", exEn: "The lecturer explained the theory clearly.", exId: "Dosen tersebut menjelaskan teorinya dengan jelas." },
+      { id: 162, ind: "Fakultas", eng: "Faculty", phonetic: "/ˈfæklti/", type: "Kata Benda", cat: "Pendidikan", exEn: "He studies at the Faculty of Engineering.", exId: "Dia kuliah di Fakultas Teknik." },
+      { id: 163, ind: "Guru", eng: "Teacher", phonetic: "/ˈtiːtʃər/", type: "Kata Benda", cat: "Pendidikan", exEn: "Our English teacher encourages us to speak.", exId: "Guru bahasa Inggris kami mendorong kami untuk berbicara." },
+      { id: 164, ind: "Ilmu Pengetahuan", eng: "Science", phonetic: "/ˈsaɪəns/", type: "Kata Benda", cat: "Pendidikan", exEn: "Science helps us understand how nature works.", exId: "Ilmu pengetahuan membantu kita memahami cara kerja alam." },
+      { id: 165, ind: "Kamus", eng: "Dictionary", phonetic: "/ˈdɪkʃəneri/", type: "Kata Benda", cat: "Pendidikan", exEn: "A bilingual dictionary improves vocabulary.", exId: "Kamus dwibahasa meningkatkan kosakata." },
+      { id: 166, ind: "Kelas", eng: "Classroom", phonetic: "/ˈklæsruːm/", type: "Kata Benda", cat: "Pendidikan", exEn: "The students entered the classroom quietly.", exId: "Para siswa memasuki ruang kelas dengan tenang." },
+      { id: 167, ind: "Kosakata", eng: "Vocabulary", phonetic: "/voʊˈkæbjəleri/", type: "Kata Benda", cat: "Pendidikan", exEn: "Reading daily expands your English vocabulary.", exId: "Membaca setiap hari memperluas kosakata bahasa Inggrismu." },
+      { id: 168, ind: "Kurikulum", eng: "Curriculum", phonetic: "/kəˈrɪkjələm/", type: "Kata Benda", cat: "Pendidikan", exEn: "The school updated its science curriculum.", exId: "Sekolah tersebut memperbarui kurikulum sainsnya." },
+      { id: 169, ind: "Lulus", eng: "Graduate", phonetic: "/ˈɡrædʒueɪt/", type: "Kata Kerja", cat: "Pendidikan", exEn: "He will graduate from university next month.", exId: "Dia akan lulus dari universitas bulan depan." },
+      { id: 170, ind: "Mata Pelajaran", eng: "Subject", phonetic: "/ˈsʌbdʒɪkt/", type: "Kata Benda", cat: "Pendidikan", exEn: "Mathematics is her favorite school subject.", exId: "Matematika adalah mata pelajaran favoritnya." },
+      { id: 171, ind: "Membaca", eng: "Read", phonetic: "/riːd/", type: "Kata Kerja", cat: "Pendidikan", exEn: "Read the article carefully before answering.", exId: "Bacalah artikel tersebut dengan saksama sebelum menjawab." },
+      { id: 172, ind: "Menulis", eng: "Write", phonetic: "/raɪt/", type: "Kata Kerja", cat: "Pendidikan", exEn: "Practice writing short paragraphs every day.", exId: "Berlatihlah menulis paragraf singkat setiap hari." },
+      { id: 173, ind: "Nilai / Skor", eng: "Grade", phonetic: "/ɡreɪd/", type: "Kata Benda", cat: "Pendidikan", exEn: "She earned a high grade in English literature.", exId: "Dia memperoleh nilai tinggi dalam sastra Inggris." },
+      { id: 174, ind: "Penelitian", eng: "Research", phonetic: "/ˈriːsɜːrtʃ/", type: "Kata Benda", cat: "Pendidikan", exEn: "Scientific research requires accurate data.", exId: "Penelitian ilmiah membutuhkan data yang akurat." },
+      { id: 175, ind: "Pengetahuan", eng: "Knowledge", phonetic: "/ˈnɑːlɪdʒ/", type: "Kata Benda", cat: "Pendidikan", exEn: "Sharing knowledge benefits the whole community.", exId: "Berbagi pengetahuan bermanfaat bagi seluruh komunitas." },
+      { id: 176, ind: "Perpustakaan", eng: "Library", phonetic: "/ˈlaɪbreri/", type: "Kata Benda", cat: "Pendidikan", exEn: "Students borrow reference books from the library.", exId: "Para siswa meminjam buku referensi dari perpustakaan." },
+      { id: 177, ind: "Pekerjaan Rumah (PR)", eng: "Homework", phonetic: "/ˈhoʊmwɜːrk/", type: "Kata Benda", cat: "Pendidikan", exEn: "Finish your homework before watching television.", exId: "Selesaikan pekerjaan rumahmu sebelum menonton televisi." },
+      { id: 178, ind: "Siswa / Pelajar", eng: "Student", phonetic: "/ˈstuːdnt/", type: "Kata Benda", cat: "Pendidikan", exEn: "Every student brings a dictionary to class.", exId: "Setiap siswa membawa kamus ke kelas." },
+      { id: 179, ind: "Tata Bahasa", eng: "Grammar", phonetic: "/ˈɡræmər/", type: "Kata Benda", cat: "Pendidikan", exEn: "Good grammar helps make your writing clear.", exId: "Tata bahasa yang baik membantu tulisanmu menjadi jelas." },
+      { id: 180, ind: "Ujian", eng: "Examination", phonetic: "/ɪɡˌzæmɪˈneɪʃn/", type: "Kata Benda", cat: "Pendidikan", exEn: "Prepare well for the final examination.", exId: "Persiapkan dirimu dengan baik untuk ujian akhir." },
+      { id: 181, ind: "Aplikasi", eng: "Application", phonetic: "/ˌæplɪˈkeɪʃn/", type: "Kata Benda", cat: "Teknologi", exEn: "This offline dictionary application runs smoothly.", exId: "Aplikasi kamus luring ini berjalan dengan lancar." },
+      { id: 182, ind: "Baterai", eng: "Battery", phonetic: "/ˈbætəri/", type: "Kata Benda", cat: "Teknologi", exEn: "Save battery power by lowering screen brightness.", exId: "Hemat daya baterai dengan menurunkan kecerahan layar." },
+      { id: 183, ind: "Basis Data", eng: "Database", phonetic: "/ˈdeɪtəbeɪs/", type: "Kata Benda", cat: "Teknologi", exEn: "The application stores words in a local database.", exId: "Aplikasi tersebut menyimpan kata-kata di basis data lokal." },
+      { id: 184, ind: "Cadangan Data", eng: "Backup", phonetic: "/ˈbækʌp/", type: "Kata Benda", cat: "Teknologi", exEn: "Always create a backup of your important files.", exId: "Selalu buat cadangan data untuk file-file penting Anda." },
+      { id: 185, ind: "Jaringan", eng: "Network", phonetic: "/ˈnetwɜːrk/", type: "Kata Benda", cat: "Teknologi", exEn: "A stable network connection is required for updates.", exId: "Koneksi jaringan yang stabil diperlukan untuk pembaruan." },
+      { id: 186, ind: "Kata Sandi", eng: "Password", phonetic: "/ˈpæswɜːrd/", type: "Kata Benda", cat: "Teknologi", exEn: "Use a strong password to protect your account.", exId: "Gunakan kata sandi yang kuat untuk melindungi akun Anda." },
+      { id: 187, ind: "Keamanan", eng: "Security", phonetic: "/sɪˈkjʊrəti/", type: "Kata Benda", cat: "Teknologi", exEn: "Digital security keeps personal information safe.", exId: "Keamanan digital menjaga informasi pribadi tetap aman." },
+      { id: 188, ind: "Layar", eng: "Screen", phonetic: "/skriːn/", type: "Kata Benda", cat: "Teknologi", exEn: "Tap the speaker icon on the phone screen.", exId: "Ketuk ikon pengeras suara di layar ponsel." },
+      { id: 189, ind: "Luring (Tanpa Internet)", eng: "Offline", phonetic: "/ˌɔːfˈlaɪn/", type: "Kata Sifat", cat: "Teknologi", exEn: "You can read all definitions while offline.", exId: "Anda dapat membaca semua definisi saat luring." },
+      { id: 190, ind: "Memperbarui", eng: "Update", phonetic: "/ˌʌpˈdeɪt/", type: "Kata Kerja", cat: "Teknologi", exEn: "Update the software to get new vocabulary.", exId: "Perbarui perangkat lunak untuk mendapatkan kosakata baru." },
+      { id: 191, ind: "Mengunduh", eng: "Download", phonetic: "/ˈdaʊnloʊd/", type: "Kata Kerja", cat: "Teknologi", exEn: "Download the voice pack for clear audio.", exId: "Unduh paket suara untuk audio yang jernih." },
+      { id: 192, ind: "Mengunggah", eng: "Upload", phonetic: "/ˈʌploʊd/", type: "Kata Kerja", cat: "Teknologi", exEn: "Upload the release package to the app store.", exId: "Unggah paket rilis ke toko aplikasi." },
+      { id: 193, ind: "Perangkat Keras", eng: "Hardware", phonetic: "/ˈhɑːrdwer/", type: "Kata Benda", cat: "Teknologi", exEn: "A microphone and speaker are audio hardware.", exId: "Mikrofon dan pengeras suara adalah perangkat keras audio." },
+      { id: 194, ind: "Perangkat Lunak", eng: "Software", phonetic: "/ˈsɔːftwer/", type: "Kata Benda", cat: "Teknologi", exEn: "Educational software helps students learn faster.", exId: "Perangkat lunak edukasi membantu siswa belajar lebih cepat." },
+      { id: 195, ind: "Ponsel Pintar", eng: "Smartphone", phonetic: "/ˈsmɑːrtfoʊn/", type: "Kata Benda", cat: "Teknologi", exEn: "A smartphone makes learning languages convenient.", exId: "Ponsel pintar membuat belajar bahasa menjadi praktis." },
+      { id: 196, ind: "Pratinjau", eng: "Preview", phonetic: "/ˈpriːvjuː/", type: "Kata Benda", cat: "Teknologi", exEn: "Check the layout preview before publishing.", exId: "Periksa pratinjau tata letak sebelum menerbitkan." },
+      { id: 197, ind: "Suara / Audio", eng: "Audio", phonetic: "/ˈɔːdioʊ/", type: "Kata Benda", cat: "Teknologi", exEn: "Turn up the media volume to hear the audio.", exId: "Naikkan volume media untuk mendengar audio." },
+      { id: 198, ind: "Tautan", eng: "Link", phonetic: "/lɪŋk/", type: "Kata Benda", cat: "Teknologi", exEn: "Click the link to read the privacy policy.", exId: "Klik tautan tersebut untuk membaca kebijakan privasi." },
+      { id: 199, ind: "Apotek", eng: "Pharmacy", phonetic: "/ˈfɑːrməsi/", type: "Kata Benda", cat: "Kesehatan", exEn: "Buy prescribed vitamins at the nearest pharmacy.", exId: "Beli vitamin yang diresepkan di apotek terdekat." },
+      { id: 200, ind: "Batuk", eng: "Cough", phonetic: "/kɔːf/", type: "Kata Benda", cat: "Kesehatan", exEn: "Drink warm honey water to soothe a cough.", exId: "Minum air madu hangat untuk meredakan batuk." },
+      { id: 201, ind: "Demam", eng: "Fever", phonetic: "/ˈfiːvər/", type: "Kata Benda", cat: "Kesehatan", exEn: "Rest well and drink fluids if you have a fever.", exId: "Istirahatlah dengan cukup dan minum cairan jika demam." },
+      { id: 202, ind: "Dokter", eng: "Doctor", phonetic: "/ˈdɑːktər/", type: "Kata Benda", cat: "Kesehatan", exEn: "Consult a doctor if symptoms continue.", exId: "Konsultasikan dengan dokter jika gejala berlanjut." },
+      { id: 203, ind: "Gizi / Nutrisi", eng: "Nutrition", phonetic: "/nuˈtrɪʃn/", type: "Kata Benda", cat: "Kesehatan", exEn: "Balanced nutrition supports daily energy.", exId: "Gizi seimbang mendukung energi harian." },
+      { id: 204, ind: "Istirahat", eng: "Rest", phonetic: "/rest/", type: "Kata Benda", cat: "Kesehatan", exEn: "Adequate rest helps the body recover quickly.", exId: "Istirahat yang cukup membantu tubuh pulih dengan cepat." },
+      { id: 205, ind: "Jantung", eng: "Heart", phonetic: "/hɑːrt/", type: "Kata Benda", cat: "Kesehatan", exEn: "Walking daily is very good for heart health.", exId: "Berjalan kaki setiap hari sangat baik untuk kesehatan jantung." },
+      { id: 206, ind: "Kesehatan", eng: "Health", phonetic: "/helθ/", type: "Kata Benda", cat: "Kesehatan", exEn: "Good health is our most valuable asset.", exId: "Kesehatan yang baik adalah aset kita yang paling berharga." },
+      { id: 207, ind: "Obat", eng: "Medicine", phonetic: "/ˈmedɪsn/", type: "Kata Benda", cat: "Kesehatan", exEn: "Take your medicine according to instructions.", exId: "Minum obat Anda sesuai dengan petunjuk." },
+      { id: 208, ind: "Olahraga", eng: "Exercise", phonetic: "/ˈeksərsaɪz/", type: "Kata Benda", cat: "Kesehatan", exEn: "Morning exercise keeps muscles strong and flexible.", exId: "Olahraga pagi menjaga otot tetap kuat dan lentur." },
+      { id: 209, ind: "Pasien", eng: "Patient", phonetic: "/ˈpeɪʃnt/", type: "Kata Benda", cat: "Kesehatan", exEn: "The nurse checked the patient's temperature.", exId: "Perawat memeriksa suhu tubuh pasien tersebut." },
+      { id: 210, ind: "Perawat", eng: "Nurse", phonetic: "/nɜːrs/", type: "Kata Benda", cat: "Kesehatan", exEn: "The nurse took good care of everyone.", exId: "Perawat itu merawat semua orang dengan baik." },
+
+      // --- BAGIAN 18: Kosakata 211–225 (Kesehatan & Ungkapan) ---
+      { id: 211, ind: "Pusing / Sakit Kepala", eng: "Headache", phonetic: "/ˈhedeɪk/", type: "Kata Benda", cat: "Kesehatan", exEn: "Lack of sleep can cause a mild headache.", exId: "Kurang tidur dapat menyebabkan sakit kepala ringan." },
+      { id: 212, ind: "Resep Dokter", eng: "Prescription", phonetic: "/prɪˈskrɪpʃn/", type: "Kata Benda", cat: "Kesehatan", exEn: "Show your prescription to the pharmacist.", exId: "Tunjukkan resep dokter Anda kepada apoteker." },
+      { id: 213, ind: "Rumah Sakit", eng: "Hospital", phonetic: "/ˈhɑːspɪtl/", type: "Kata Benda", cat: "Kesehatan", exEn: "The regional hospital is open twenty-four hours.", exId: "Rumah sakit daerah tersebut buka dua puluh empat jam." },
+      { id: 214, ind: "Sakit", eng: "Sick", phonetic: "/sɪk/", type: "Kata Sifat", cat: "Kesehatan", exEn: "Stay home and rest when you feel sick.", exId: "Tetap di rumah dan beristirahatlah saat merasa sakit." },
+      { id: 215, ind: "Sehat", eng: "Healthy", phonetic: "/ˈhelθi/", type: "Kata Sifat", cat: "Kesehatan", exEn: "Eating fresh vegetables keeps you healthy.", exId: "Makan sayuran segar menjaga tubuhmu tetap sehat." },
+      { id: 216, ind: "Suhu Tubuh", eng: "Temperature", phonetic: "/ˈtemprətʃər/", type: "Kata Benda", cat: "Kesehatan", exEn: "Normal body temperature is around thirty-seven degrees.", exId: "Suhu tubuh normal adalah sekitar tiga puluh tujuh derajat." },
+      { id: 217, ind: "Tekanan Darah", eng: "Blood Pressure", phonetic: "/ˈblʌd preʃər/", type: "Kata Benda", cat: "Kesehatan", exEn: "Check your blood pressure regularly.", exId: "Periksa tekanan darah Anda secara teratur." },
+      { id: 218, ind: "Vitamin", eng: "Vitamin", phonetic: "/ˈvaɪtəmɪn/", type: "Kata Benda", cat: "Kesehatan", exEn: "Oranges are rich in natural vitamin C.", exId: "Jeruk kaya akan vitamin C alami." },
+      { id: 219, ind: "Apa Kabar?", eng: "How are you?", phonetic: "/haʊ ɑːr juː/", type: "Ungkapan", cat: "Sehari-hari", exEn: "Hello my friend, how are you today?", exId: "Halo temanku, apa kabarmu hari ini?" },
+      { id: 220, ind: "Terima Kasih", eng: "Thank you", phonetic: "/ˈθæŋk juː/", type: "Ungkapan", cat: "Sehari-hari", exEn: "Thank you very much for your kind help.", exId: "Terima kasih banyak atas bantuan baik Anda." },
+      { id: 221, ind: "Sama-sama", eng: "You are welcome", phonetic: "/juː ɑːr ˈwelkəm/", type: "Ungkapan", cat: "Sehari-hari", exEn: "You are welcome, glad I could assist you.", exId: "Sama-sama, senang saya bisa membantu Anda." },
+      { id: 222, ind: "Permisi / Maaf", eng: "Excuse me", phonetic: "/ɪkˈskjuːz miː/", type: "Ungkapan", cat: "Sehari-hari", exEn: "Excuse me, could you show me the way?", exId: "Permisi, bisakah Anda menunjukkan jalannya?" },
+      { id: 223, ind: "Saya Minta Maaf", eng: "I am sorry", phonetic: "/aɪ æm ˈsɑːri/", type: "Ungkapan", cat: "Sehari-hari", exEn: "I am sorry for arriving a little late.", exId: "Saya minta maaf karena tiba sedikit terlambat." },
+      { id: 224, ind: "Selamat Pagi", eng: "Good morning", phonetic: "/ˌɡʊd ˈmɔːrnɪŋ/", type: "Ungkapan", cat: "Sehari-hari", exEn: "Good morning everyone, let us start studying.", exId: "Selamat pagi semuanya, mari kita mulai belajar." },
+      { id: 225, ind: "Sampai Jumpa", eng: "See you later", phonetic: "/siː juː ˈleɪtər/", type: "Ungkapan", cat: "Sehari-hari", exEn: "Have a great day and see you later!", exId: "Semoga harimu menyenangkan dan sampai jumpa!" },
+
+      // --- BAGIAN 19: Kosakata 226–240 (Kata Kerja & Bisnis Tambahan) ---
+      { id: 226, ind: "Berbagi", eng: "Share", phonetic: "/ʃer/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "Share this useful dictionary with your friends.", exId: "Bagikan kamus bermanfaat ini kepada teman-temanmu." },
+      { id: 227, ind: "Berpikir", eng: "Think", phonetic: "/θɪŋk/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "Think carefully before answering the question.", exId: "Berpikirlah dengan cermat sebelum menjawab pertanyaan." },
+      { id: 228, ind: "Berjanji", eng: "Promise", phonetic: "/ˈprɑːmɪs/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "Always keep the promise you have made.", exId: "Selalu tepati janji yang telah kamu buat." },
+      { id: 229, ind: "Membangun", eng: "Build", phonetic: "/bɪld/", type: "Kata Kerja", cat: "Bisnis & Kerja", exEn: "We build good habits step by step.", exId: "Kita membangun kebiasaan baik selangkah demi selangkah." },
+      { id: 230, ind: "Memeriksa", eng: "Check", phonetic: "/tʃek/", type: "Kata Kerja", cat: "Bisnis & Kerja", exEn: "Check your spelling before submitting the form.", exId: "Periksa ejaanmu sebelum mengirimkan formulir." },
+      { id: 231, ind: "Memperbaiki", eng: "Repair", phonetic: "/rɪˈper/", type: "Kata Kerja", cat: "Teknologi", exEn: "The technician can repair the broken screen.", exId: "Teknisi itu dapat memperbaiki layar yang rusak." },
+      { id: 232, ind: "Menabung", eng: "Save", phonetic: "/seɪv/", type: "Kata Kerja", cat: "Bisnis & Kerja", exEn: "Save money regularly for future needs.", exId: "Menabunglah secara teratur untuk kebutuhan masa depan." },
+      { id: 233, ind: "Mencapai", eng: "Achieve", phonetic: "/əˈtʃiːv/", type: "Kata Kerja", cat: "Pendidikan", exEn: "Discipline helps you achieve your dreams.", exId: "Disiplin membantumu mencapai impianmu." },
+      { id: 234, ind: "Menjelaskan", eng: "Explain", phonetic: "/ɪkˈspleɪn/", type: "Kata Kerja", cat: "Pendidikan", exEn: "Can you explain the meaning of this word?", exId: "Bisakah kamu menjelaskan arti kata ini?" },
+      { id: 235, ind: "Menyetujui", eng: "Approve", phonetic: "/əˈpruːv/", type: "Kata Kerja", cat: "Bisnis & Kerja", exEn: "The committee will approve the proposal soon.", exId: "Komite akan segera menyetujui proposal tersebut." },
+      { id: 236, ind: "Percaya", eng: "Believe", phonetic: "/bɪˈliːv/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "Believe in your ability to learn new skills.", exId: "Percayalah pada kemampuanmu mempelajari keterampilan baru." },
+      { id: 237, ind: "Selesai", eng: "Finish", phonetic: "/ˈfɪnɪʃ/", type: "Kata Kerja", cat: "Kata Kerja", exEn: "Finish your daily vocabulary quiz before noon.", exId: "Selesaikan kuis kosakata harianmu sebelum tengah hari." },
+      { id: 238, ind: "Setuju", eng: "Agree", phonetic: "/əˈɡriː/", type: "Kata Kerja", cat: "Bisnis & Kerja", exEn: "Both teams agree on the new schedule.", exId: "Kedua tim setuju mengenai jadwal baru tersebut." },
+      { id: 239, ind: "Tumbuh / Berkembang", eng: "Grow", phonetic: "/ɡroʊ/", type: "Kata Kerja", cat: "Bisnis & Kerja", exEn: "Small businesses grow with loyal customers.", exId: "Bisnis kecil berkembang bersama pelanggan yang setia." },
+      { id: 240, ind: "Wawancara", eng: "Interview", phonetic: "/ˈɪntərvjuː/", type: "Kata Benda", cat: "Bisnis & Kerja", exEn: "Prepare well for your job interview tomorrow.", exId: "Persiapkan dirimu dengan baik untuk wawancara kerja besok." }
+    ];
+
+    // --- BAGIAN 20: STATE APLIKASI & ENGINE TEXT-TO-SPEECH (TTS) ---
+    let currentDir = "ID-EN";
+    let currentCategory = "Semua";
+    let speechRate = 1.0;
+    let favorites = JSON.parse(localStorage.getItem("kamus_cmyk_favs") || "[]");
+    let bestScore = parseInt(localStorage.getItem("kamus_cmyk_best") || "0", 10);
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.style.display = "block";
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => {
+        toast.style.display = "none";
+      }, 2200);
+    }
+
+    function speakText(text, langCode) {
+      if (!("speechSynthesis" in window)) {
+        showToast("Perangkat tidak mendukung Text-to-Speech.");
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = langCode;
+      utterance.rate = speechRate;
+      utterance.pitch = 1.0;
+
+      const voices = window.speechSynthesis.getVoices();
+      const matchedVoice = voices.find(v =>
+        v.lang.replace("_", "-").toLowerCase().startsWith(langCode.toLowerCase())
+      );
+      if (matchedVoice) {
+        utterance.voice = matchedVoice;
+      }
+
+      utterance.onstart = () => {
+        const label = langCode === "en-GB" ? "Inggris UK" : (langCode === "en-US" ? "Inggris US" : "Indonesia");
+        showToast(`🔊 Melafalkan (${label})...`);
+      };
+
+      utterance.onerror = () => {
+        showToast("Aktifkan Layanan Suara Google di pengaturan Android.");
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
+    }
+
+    function toggleSpeed() {
+      const btn = document.getElementById("speedBtn");
+      if (speechRate === 1.0) {
+        speechRate = 0.65;
+        btn.textContent = "Suara: Lambat";
+        showToast("Kecepatan suara: Lambat (0.65x)");
+      } else {
+        speechRate = 1.0;
+        btn.textContent = "Suara: Normal";
+        showToast("Kecepatan suara: Normal (1.0x)");
+      }
+    }
+    // --- BAGIAN 21: PENCARIAN, FILTER & RENDER KARTU DENGAN SISIPAN IKLAN ---
+    function toggleDirection() {
+      const dirBtn = document.getElementById("dirBtn");
+      const input = document.getElementById("searchInput");
+      if (currentDir === "ID-EN") {
+        currentDir = "EN-ID";
+        dirBtn.textContent = "EN → ID";
+        input.placeholder = "Search English word...";
+      } else {
+        currentDir = "ID-EN";
+        dirBtn.textContent = "ID → EN";
+        input.placeholder = "Cari kata bahasa Indonesia...";
+      }
+      renderWords();
+    }
+
+    function handleSearch() {
+      const val = document.getElementById("searchInput").value;
+      document.getElementById("clearBtn").style.display = val.length > 0 ? "block" : "none";
+      renderWords();
+    }
+
+    function clearSearch() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("clearBtn").style.display = "none";
+      renderWords();
+    }
+
+    function selectCategory(cat, el) {
+      currentCategory = cat;
+      document.querySelectorAll(".cat-pill").forEach(btn => btn.classList.remove("active"));
+      el.classList.add("active");
+      renderWords();
+    }
+
+    function toggleFavorite(id) {
+      if (favorites.includes(id)) {
+        favorites = favorites.filter(item => item !== id);
+        showToast("Dihapus dari Favorit");
+      } else {
+        favorites.push(id);
+        showToast("⭐ Disimpan ke Favorit");
+      }
+      localStorage.setItem("kamus_cmyk_favs", JSON.stringify(favorites));
+      renderWords();
+      renderFavorites();
+    }
+
+    function createCardHTML(item) {
+      const isFav = favorites.includes(item.id);
+      const mainWord = currentDir === "ID-EN" ? item.ind : item.eng;
+      const transWord = currentDir === "ID-EN" ? item.eng : item.ind;
+      const safeEng = item.eng.replace(/'/g, "\\'");
+      const safeInd = item.ind.replace(/'/g, "\\'");
+      const safeExEn = item.exEn.replace(/'/g, "\\'");
+
+      return `
+        <div class="word-card">
+          <div class="word-header">
+            <div>
+              <span class="word-type">${item.type} • ${item.cat}</span>
+              <h3 class="word-main">${mainWord}</h3>
+              <div class="word-trans">${transWord}</div>
+              <div class="word-phonetic">Pelafalan: ${item.phonetic}</div>
+            </div>
+            <button class="btn-fav ${isFav ? 'saved' : ''}" onclick="toggleFavorite(${item.id})" aria-label="Simpan Favorit">
+              ${isFav ? '⭐' : '☆'}
+            </button>
+          </div>
+
+          <div class="example-box">
+            <div class="example-en">"${item.exEn}"</div>
+            <div class="example-id">${item.exId}</div>
+          </div>
+
+          <div class="card-actions">
+            <button class="btn-tts" onclick="speakText('${safeEng}', 'en-US')">
+              🔊 Inggris (US)
+            </button>
+            <button class="btn-tts uk" onclick="speakText('${safeEng}', 'en-GB')">
+              🔊 Inggris (UK)
+            </button>
+            <button class="btn-tts" onclick="speakText('${safeInd}', 'id-ID')">
+              🇮🇩 Indo
+            </button>
+            <button class="btn-tts uk" onclick="speakText('${safeExEn}', 'en-US')">
+              🗣️ Kalimat
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWords() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = dictionaryData.filter(item => {
+        const matchCat = currentCategory === "Semua" || item.cat === currentCategory;
+        const matchQuery = !query ||
+          item.ind.toLowerCase().includes(query) ||
+          item.eng.toLowerCase().includes(query);
+        return matchCat && matchQuery;
+      });
+
+      document.getElementById("resultCount").textContent = `Menampilkan ${filtered.length} dari ${dictionaryData.length} kosakata`;
+      const listEl = document.getElementById("wordList");
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="info-section" style="text-align:center;">Kata tidak ditemukan. Coba kata kunci lain atau pilih kategori Semua.</div>`;
+        return;
+      }
+
+      // Sisipkan slot iklan native/inline secara proporsional setiap 12 kartu kosakata
+      let htmlParts = [];
+      filtered.forEach((item, idx) => {
+        htmlParts.push(createCardHTML(item));
+        if ((idx + 1) % 12 === 0 && idx + 1 < filtered.length) {
+          const slotNum = Math.floor((idx + 1) / 12);
+          htmlParts.push(`
+            <div class="inline-ad-slot" id="ad-feed-slot-${slotNum}">
+              <span class="ad-badge-label">IKLAN SPONSOR</span>
+              <div class="ad-placeholder-box" id="amazon-ad-feed-${slotNum}">
+                <!-- Tempelkan kode iklan Amazon Publisher Services / AdMob Native Feed #${slotNum} di sini -->
+                Slot Iklan Tengah Daftar #${slotNum} (300×250 / Responsif)
+              </div>
+            </div>
+          `);
+        }
+      });
+
+      listEl.innerHTML = htmlParts.join("");
+    }
+
+    // --- BAGIAN 22: RENDER HALAMAN FAVORIT ---
+    function renderFavorites() {
+      const favItems = dictionaryData.filter(item => favorites.includes(item.id));
+      document.getElementById("favCount").textContent = `${favItems.length} kata tersimpan`;
+      const favList = document.getElementById("favList");
+
+      if (favItems.length === 0) {
+        favList.innerHTML = `<div class="info-section" style="text-align:center;">Belum ada kosakata favorit.<br>Ketuk ikon bintang (☆) pada kartu kamus untuk menyimpannya di sini.</div>`;
+        return;
+      }
+
+      favList.innerHTML = favItems.map(createCardHTML).join("");
+    }
+    // --- BAGIAN 23: SISTEM 4 MODE KUIS INTERAKTIF ---
+    let currentQuizMode = "EN-ID"; // "EN-ID", "ID-EN", "LISTENING", "SENTENCE"
+    let quizQuestions = [];
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+    const TOTAL_QUIZ_QUESTIONS = 5;
+
+    function setQuizMode(mode, btnEl) {
+      currentQuizMode = mode;
+      document.querySelectorAll(".mode-card-btn").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+      startQuiz();
+    }
+
+    function startQuiz() {
+      document.getElementById("bestScoreLabel").textContent = `Skor Terbaik: ${bestScore}`;
+      const shuffled = [...dictionaryData].sort(() => 0.5 - Math.random());
+      quizQuestions = shuffled.slice(0, TOTAL_QUIZ_QUESTIONS);
+      quizIndex = 0;
+      quizScore = 0;
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const container = document.getElementById("quizContainer");
+
+      // Halaman Hasil Akhir Kuis
+      if (quizIndex >= quizQuestions.length) {
+        if (quizScore > bestScore) {
+          bestScore = quizScore;
+          localStorage.setItem("kamus_cmyk_best", String(bestScore));
+          document.getElementById("bestScoreLabel").textContent = `Skor Terbaik: ${bestScore}`;
+        }
+
+        // Titik alami yang aman kebijakan untuk memanggil Iklan Interstitial Amazon / AdMob
+        triggerInterstitialAd();
+
+        const percentage = Math.round((quizScore / TOTAL_QUIZ_QUESTIONS) * 100);
+        container.innerHTML = `
+          <div style="font-size:2.6rem; margin-bottom:6px;">🏆</div>
+          <h3 style="margin:0 0 6px 0; color:var(--key-black);">Sesi Latihan Selesai!</h3>
+          <p style="color:var(--key-gray); margin:0 0 14px 0; font-size:0.92rem;">
+            Skor Anda: <strong>${quizScore} / ${TOTAL_QUIZ_QUESTIONS}</strong> (${percentage}%)
+          </p>
+          <button class="dir-btn" style="padding:12px 24px; font-size:0.9rem;" onclick="startQuiz()">
+            🔄 Mulai Latihan Baru
+          </button>
+        `;
+        return;
+      }
+
+      quizAnswered = false;
+      const current = quizQuestions[quizIndex];
+      const distractors = dictionaryData
+        .filter(d => d.id !== current.id)
+        .sort(() => 0.5 - Math.random())
+        .slice(0, 3);
+      const options = [...distractors, current].sort(() => 0.5 - Math.random());
+
+      let promptLabel = "";
+      let mainDisplay = "";
+      let audioBtnHtml = "";
+      let optionsHtml = "";
+
+      if (currentQuizMode === "EN-ID") {
+        promptLabel = "Apa arti kata bahasa Inggris berikut?";
+        mainDisplay = current.eng;
+        audioBtnHtml = `<button class="btn-tts" onclick="speakQuizWord()">🔊 Dengarkan Kata</button>`;
+        optionsHtml = options.map(opt => `
+          <button class="quiz-opt" onclick="checkQuizAnswer(${opt.id}, ${current.id}, this)">
+            ${opt.ind}
+          </button>
+        `).join("");
+      } else if (currentQuizMode === "ID-EN") {
+        promptLabel = "Pilih terjemahan bahasa Inggris yang tepat:";
+        mainDisplay = current.ind;
+        audioBtnHtml = `<button class="btn-tts uk" onclick="speakText('${current.ind.replace(/'/g, "\\'")}', 'id-ID')">🇮🇩 Dengarkan Kata</button>`;
+        optionsHtml = options.map(opt => `
+          <button class="quiz-opt" onclick="checkQuizAnswer(${opt.id}, ${current.id}, this)">
+            ${opt.eng} <span style="font-weight:400; font-size:0.8rem; color:var(--key-gray);">${opt.phonetic}</span>
+          </button>
+        `).join("");
+      } else if (currentQuizMode === "LISTENING") {
+        promptLabel = "Dengarkan audio pelafalan, lalu pilih artinya:";
+        mainDisplay = "🎧 Ketuk Tombol Suara";
+        audioBtnHtml = `<button class="btn-tts" style="font-size:0.92rem; padding:10px 18px;" onclick="speakQuizWord()">🔊 Putar Audio Soal</button>`;
+        optionsHtml = options.map(opt => `
+          <button class="quiz-opt" onclick="checkQuizAnswer(${opt.id}, ${current.id}, this)">
+            ${opt.eng} — ${opt.ind}
+          </button>
+        `).join("");
+      } else if (currentQuizMode === "SENTENCE") {
+        promptLabel = "Lengkapi kalimat rumpang berikut:";
+        const regex = new RegExp(`\\b${current.eng}\\b`, "i");
+        const maskedSentence = regex.test(current.exEn)
+          ? current.exEn.replace(regex, "________")
+          : `${current.exEn} (${current.ind})`;
+        mainDisplay = `<span style="font-size:1.05rem; line-height:1.45; display:block;">"${maskedSentence}"</span>`;
+        audioBtnHtml = `<div style="font-size:0.82rem; color:var(--key-gray); margin-top:4px;">Arti: <em>${current.exId}</em></div>`;
+        optionsHtml = options.map(opt => `
+          <button class="quiz-opt" onclick="checkQuizAnswer(${opt.id}, ${current.id}, this)">
+            ${opt.eng}
+          </button>
+        `).join("");
+      }
+
+      container.innerHTML = `
+        <div style="font-size:0.8rem; color:var(--key-gray); font-weight:700;">
+          Soal ${quizIndex + 1} dari ${TOTAL_QUIZ_QUESTIONS} • Skor: ${quizScore}
+        </div>
+        <div style="font-size:0.85rem; color:var(--magenta); font-weight:700; margin-top:8px;">
+          ${promptLabel}
+        </div>
+        <div class="quiz-word">${mainDisplay}</div>
+        ${audioBtnHtml}
+        <div class="quiz-options">${optionsHtml}</div>
+      `;
+
+      if (currentQuizMode === "LISTENING") {
+        setTimeout(() => speakQuizWord(), 350);
+      }
+    }
+
+    function speakQuizWord() {
+      if (quizQuestions[quizIndex]) {
+        speakText(quizQuestions[quizIndex].eng, "en-US");
+      }
+    }
+
+    function checkQuizAnswer(selectedId, correctId, btnEl) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+
+      const allBtns = document.querySelectorAll(".quiz-opt");
+      if (selectedId === correctId) {
+        btnEl.classList.add("correct");
+        quizScore++;
+      } else {
+        btnEl.classList.add("wrong");
+        allBtns.forEach(b => {
+          if (b.getAttribute("onclick").includes(`(${correctId},`)) {
+            b.classList.add("correct");
+          }
+        });
+      }
+
+      setTimeout(() => {
+        quizIndex++;
+        renderQuizQuestion();
+      }, 1150);
+    }
+    // --- BAGIAN 24: NAVIGASI TAB & HOOK SDK IKLAN AMAZON + ADMOB ---
+    function switchTab(tabName, navEl) {
+      ["kamus", "favorit", "kuis", "info"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.add("hidden");
+      });
+      document.getElementById(`tab-${tabName}`).classList.remove("hidden");
+
+      document.querySelectorAll(".nav-item").forEach(btn => btn.classList.remove("active"));
+      navEl.classList.add("active");
+
+      if (tabName === "favorit") renderFavorites();
+      if (tabName === "kuis") startQuiz();
+    }
+
+    // Konfigurasi ID Iklan (Ganti dengan ID resmi dari Konsol Amazon / AdMob Anda)
+    const AD_CONFIG = {
+      amazonAppKey: "GANTI_DENGAN_AMAZON_APP_KEY_ANDA",
+      amazonBannerSlotId: "GANTI_DENGAN_AMAZON_BANNER_SLOT_ID",
+      amazonInterstitialSlotId: "GANTI_DENGAN_AMAZON_INTERSTITIAL_SLOT_ID",
+      admobBannerId: "ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX",
+      admobInterstitialId: "ca-app-pub-XXXXXXXXXXXXXXXX/YYYYYYYYYY"
+    };
+
+    async function initAdvertisingSDK() {
+      // 1. Hook Inisialisasi Amazon Publisher Services (APS) / Amazon Mobile Ads
+      try {
+        if (window.apstag) {
+          window.apstag.init({
+            pubID: AD_CONFIG.amazonAppKey,
+            adServer: "googletag"
+          });
+        }
+      } catch (err) {
+        console.log("Menunggu skrip Amazon Ads:", err);
+      }
+
+      // 2. Hook Plugin Capacitor AdMob (untuk APK Android / Amazon Appstore)
+      try {
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob) {
+          const { AdMob } = window.Capacitor.Plugins;
+          await AdMob.initialize({
+            requestTrackingAuthorization: true,
+            initializeForTesting: false
+          });
+
+          await AdMob.showBanner({
+            adId: AD_CONFIG.admobBannerId,
+            adSize: "BANNER",
+            position: "BOTTOM_CENTER",
+            margin: 0
+          });
+        }
+      } catch (e) {
+        console.log("Pratinjau browser aktif (SDK Native belum terpasang):", e);
+      }
+    }
+
+    async function triggerInterstitialAd() {
+      // Dipanggil hanya setelah 1 sesi penuh kuis selesai (memenuhi kebijakan frekuensi iklan)
+      try {
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob) {
+          const { AdMob } = window.Capacitor.Plugins;
+          await AdMob.prepareInterstitial({
+            adId: AD_CONFIG.admobInterstitialId
+          });
+          await AdMob.showInterstitial();
+        }
+      } catch (e) {
+        console.log("Interstitial dilewati pada mode pratinjau:", e);
+      }
+    }
+
+    // --- BAGIAN 25: INISIALISASI APLIKASI & PENUTUP DOKUMEN ---
+    window.addEventListener("DOMContentLoaded", () => {
+      renderWords();
+      initAdvertisingSDK();
+    });
+  </script>
+</body>
+</html>
